@@ -292,6 +292,7 @@
 }
 
 .s3u__storage-value {
+    margin-top: 2px;
     font-size: 28px;
     font-weight: 600;
     line-height: 1.15;
@@ -299,7 +300,6 @@
 }
 
 .s3u__storage-label {
-    margin-top: 2px;
     color: var(--b3-theme-on-surface);
     font-size: 12px;
     opacity: 0.75;

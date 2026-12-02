@@ -470,8 +470,8 @@ export class UsageDialog {
         const box = el("div", "s3u__usage");
         const main = el("div", "s3u__storage");
         main.append(
-            el("div", "s3u__storage-value", formatBytes(usage.storageBytes)),
             el("div", "s3u__storage-label", this.t("metricStorage")),
+            el("div", "s3u__storage-value", formatBytes(usage.storageBytes)),
         );
         box.append(main);
 
