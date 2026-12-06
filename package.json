@@ -32,7 +32,7 @@
   "author": "wmy2981",
   "license": "MIT",
   "engines": {
-    "node": ">=26"
+    "node": ">=24.0.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

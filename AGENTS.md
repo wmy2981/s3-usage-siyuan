@@ -8,15 +8,15 @@
 
 | 命令 | 作用 |
 | --- | --- |
-| `npm ci` | 按锁文件安装依赖 |
-| `npm run typecheck` | 只做 TypeScript 类型检查 |
-| `npm test` | Vitest 单元测试（纯函数、签名、解析、加密） |
-| `npm run build` | Vite 生产构建 + `scripts/build-package.mjs` 生成 `dist/` 与 `package.zip` |
-| `npm run verify:package` | 校验 zip 必需文件、扁平布局与图片体积 |
-| `npm run render:icon` | `assets/icon.svg` → `assets/icon.png` |
-| `npm run render:preview` | `assets/preview.html` + 本机思源的 CSS → `assets/preview.png`（需要 Chromium 与本机安装的思源） |
+| `pnpm install --frozen-lockfile` | 按锁文件安装依赖 |
+| `pnpm run typecheck` | 只做 TypeScript 类型检查 |
+| `pnpm test` | Vitest 单元测试（纯函数、签名、解析、加密） |
+| `pnpm run build` | Vite 生产构建 + `scripts/build-package.mjs` 生成 `dist/` 与 `package.zip` |
+| `pnpm run verify:package` | 校验 zip 必需文件、扁平布局与图片体积 |
+| `pnpm run render:icon` | `assets/icon.svg` → `assets/icon.png` |
+| `pnpm run render:preview` | `assets/preview.html` + 本机思源的 CSS → `assets/preview.png`（需要 Chromium 与本机安装的思源） |
 
-`npm run dev` 是 watch 构建，只用于本地开发；验证时不要启动。
+`pnpm run dev` 是 watch 构建，只用于本地开发；验证时不要启动。
 
 ## 结构
 

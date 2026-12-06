@@ -90,20 +90,20 @@
 ## 构建
 
 ```bash
-npm ci
-npm run typecheck
-npm test
-npm run build
-npm run verify:package
+pnpm install --frozen-lockfile
+pnpm run typecheck
+pnpm test
+pnpm run build
+pnpm run verify:package
 ```
 
-`npm run build` 生成 `dist/` 与 `package.zip`。包内包含 `plugin.json`、`index.js`、`index.css`、`icon.png`、`preview.png`、两份 README、`LICENSE` 与 `i18n/`。
+`pnpm run build` 生成 `dist/` 与 `package.zip`。包内包含 `plugin.json`、`index.js`、`index.css`、`icon.png`、`preview.png`、两份 README、`LICENSE` 与 `i18n/`。
 
 修改 `assets/icon.svg` 或 `assets/preview.html` 后重新生成图片：
 
 ```bash
-npm run render:icon
-npm run render:preview   # 需要先执行 npx playwright install chromium
+pnpm run render:icon
+pnpm run render:preview   # 需要先执行 pnpm exec playwright install chromium
 ```
 
 ## 许可证

@@ -9,7 +9,7 @@
 // preview.html 的 body 也是同样的尺寸且 overflow: hidden，所以不出现滚动条，
 // 也不需要整页截图。
 //
-// 首次使用前需要下载 Chromium：npx playwright install chromium。
+// 首次使用前需要下载 Chromium：pnpm exec playwright install chromium。
 import {execFileSync} from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -29,7 +29,7 @@ const scssPath = path.join(root, "src", "index.scss");
 const playwrightCli = path.join(root, "node_modules", "playwright", "cli.js");
 
 if (!fs.existsSync(playwrightCli)) {
-    console.error(`Playwright not found at ${path.relative(root, playwrightCli)}; run npm install first.`);
+    console.error(`Playwright not found at ${path.relative(root, playwrightCli)}; run pnpm install first.`);
     process.exit(1);
 }
 
@@ -158,7 +158,7 @@ try {
             shotPath,
         ], {stdio: ["ignore", "ignore", "inherit"]});
     } catch {
-        throw new Error("Screenshot failed; if Chromium is missing, run: npx playwright install chromium");
+        throw new Error("Screenshot failed; if Chromium is missing, run: pnpm exec playwright install chromium");
     }
 
     const metadata = await sharp(shotPath).metadata();

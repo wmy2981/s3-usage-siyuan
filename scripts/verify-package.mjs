@@ -60,7 +60,7 @@ const readEntries = (buffer) => {
 };
 
 if (!fs.existsSync(ZIP)) {
-    console.error("package.zip is missing, run `npm run build` first");
+    console.error("package.zip is missing, run `pnpm run build` first");
     process.exit(1);
 }
 

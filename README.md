@@ -90,20 +90,20 @@ Manual credentials are encrypted with AES-256-GCM. The encryption key is derived
 ## Build
 
 ```bash
-npm ci
-npm run typecheck
-npm test
-npm run build
-npm run verify:package
+pnpm install --frozen-lockfile
+pnpm run typecheck
+pnpm test
+pnpm run build
+pnpm run verify:package
 ```
 
-`npm run build` writes `dist/` and `package.zip`. The zip contains `plugin.json`, `index.js`, `index.css`, `icon.png`, `preview.png`, both READMEs, `LICENSE` and `i18n/`.
+`pnpm run build` writes `dist/` and `package.zip`. The zip contains `plugin.json`, `index.js`, `index.css`, `icon.png`, `preview.png`, both READMEs, `LICENSE` and `i18n/`.
 
 To regenerate images after editing `assets/icon.svg` or `assets/preview.html`:
 
 ```bash
-npm run render:icon
-npm run render:preview   # needs: npx playwright install chromium
+pnpm run render:icon
+pnpm run render:preview   # needs: pnpm exec playwright install chromium
 ```
 
 ## License
