@@ -31,7 +31,8 @@ View bucket usage of S3-compatible object storage inside SiYuan: storage size, o
 - Credentials encrypted with the SiYuan **data repo key** before being written to the plugin directory; the ciphertext follows workspace sync, so another device with the same repo key can decrypt it.
 - One S3 sync configuration can be imported from SiYuan as a standalone data source: the plugin stores only the name you give it and the provider you pick, while bucket, region and credentials are read live from the SiYuan settings on every query. The provider is auto-detected from the endpoint by default and can be set by hand when the guess is wrong. Importing is allowed once; afterwards the entry can only be renamed, re-pointed at another provider, or removed.
 - Bilingual UI (English / Simplified Chinese), desktop and mobile.
-- On mobile (app and mobile browser) the whole dialog is a native SiYuan bottom drawer shared by every page: 70% of the viewport by default, resizable by the handle, dismissed by dragging down.
+- On mobile (app and mobile browser) the whole dialog is a SiYuan bottom drawer shared by every page. It is opened through the native SiYuan sheet API (SiYuan 3.9.0 or later): about half of the screen by default, drag the handle up to expand, dismissed by dragging down. On older SiYuan versions the plugin falls back to its own drawer styled like the native one: 70% of the viewport by default, resizable by the handle.
+- Delete confirmations follow the same rule: a native bottom sheet on SiYuan 3.9.0 or later, a regular confirm dialog otherwise.
 
 ## Requirements
 

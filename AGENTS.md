@@ -32,6 +32,7 @@ src/
   sign/                 AWS V4、TC3、OSS V1/V4、阿里云 RPC、华为 SDK-HMAC-SHA256、MinIO JWT、通用 HMAC 工具
   providers/            八家服务商适配器与注册表
   ui/                   对话框、数据源表单、DOM 工具
+  siyuan-sheet.d.ts    宿主抽屉 API 的类型补充；npm 包 siyuan 带上同名声明后可删
   i18n/                 en.json / zh-CN.json
 tests/                  纯函数测试，不依赖思源实例
 ```
@@ -45,7 +46,7 @@ tests/                  纯函数测试，不依赖思源实例
 - `saveData` 后必须 `loadData` 读回校验（`settings-store.ts`）。
 - 所有 UI 颜色/边框/字体使用 `--b3-*` 变量；错误文案统一取 `.s3u` 上的 `--s3u-error`（等于 `var(--b3-theme-error)`）。对话框容器与滚动正文常驻 `will-change: transform`，打开时禁止程序性聚焦输入框。
 - `fieldRow` 的行容器必须是 `div`，只有标签文字用 `<label for>` 关联控件：整行 `<label>` 会让点空白也聚焦输入框、弹出键盘或展开下拉。
-- 移动端（`getFrontend()` 为 `mobile` / `browser-mobile`）整个对话框是宿主的底部抽屉，所有页面共用：复用 `.mobile-bottom-sheet-dialog` / `.mobile-bottom-sheet` 原生类与 `b3-dialog--open` 时序，`ui/drawer.ts` 只补 70% 初始高度、抓手调高与下拉收起；桌面端保持居中弹窗。
+- 移动端（`getFrontend()` 为 `mobile` / `browser-mobile`）整个对话框是宿主的底部抽屉，所有页面共用，统一经 `ui/drawer.ts` 的 `openMobileSheet` 打开，调用方不直接 `new Dialog`：宿主导出 `openMobileSheetDialog`（思源 3.9.0 起）时走原生抽屉，高度、抓手、键盘与安全区避让、返回键、下拉关闭全部交给宿主；宿主没有导出时（旧版本）回退自绘抽屉——复用 `.mobile-bottom-sheet-dialog` / `.mobile-bottom-sheet` 原生类与 `b3-dialog--open` 时序，`bindMobileDrawer` 只补 70% 初始高度、抓手调高与下拉收起，带 `.s3u__sheet` 的样式只作用于回退。两条路径靠运行时判断导出是否存在来选择，不能直接调用，否则旧版本上打开对话框就报错。删除类确认框走 `confirmToRemove`：移动端且宿主支持时用 `confirm` 的对象参数加 `mobileSheet: true`，其余情况保持位置参数（旧版本宿主会把对象当成标题）。桌面端保持居中弹窗。
 - 连接检查（设置页一键测试与表单内测试）都走 `testOneSource`：检查该源的全部桶，超时取 `testTimeoutSeconds`（默认 5 秒），与查询超时分开。
 - 刷新状态靠请求代次（`usage-dialog.ts` 的 `queryEpoch` 与 `activeEpoch`）：保存、删除、重载、关闭都推进代次，在途结果按代次丢弃；`dropResults()` 同时交出「查询中」的占用，让新一轮刷新立刻接手；`runQueries()` 只在仍持有该代次时复位按钮。宿主关闭对话框（点关闭按钮 / Esc / 遮罩）只走 `destroyCallback`，代次推进与骨架条目清理必须放在那里，否则重开时会误判「已有结果」而不再查询。
 - 预览图必须用思源本体 CSS 渲染：`assets/preview.html` 只放与 `ui/*.ts` 一致的 DOM，样式由 `scripts/render-preview.mjs` 从本机安装的思源注入（`SIYUAN_RESOURCES` 可覆盖路径），不要手写近似样式。

@@ -2,9 +2,30 @@ import {afterEach, describe, expect, it, vi} from "vitest";
 import type {PluginSettings} from "../src/config";
 import type {BucketUsage} from "../src/providers/types";
 
-const {queryBucket, dialogOptions} = vi.hoisted(() => ({
+const {queryBucket, dialogOptions, mobile, openMobileSheet, makeElement} = vi.hoisted(() => ({
     queryBucket: vi.fn(),
     dialogOptions: {current: undefined as {destroyCallback?: () => void} | undefined},
+    mobile: {value: false},
+    openMobileSheet: vi.fn(),
+    /** 对话框替身共用的元素：正文根节点与读屏播报节点，其余查询一律落空。 */
+    makeElement: () => {
+        const root = {
+            querySelector: () => null,
+            querySelectorAll: () => [],
+        };
+        const live = {textContent: ""};
+        return {
+            querySelector: (selector: string) => {
+                if (selector === ".s3u") {
+                    return root;
+                }
+                if (selector === ".s3u__live") {
+                    return live;
+                }
+                return null;
+            },
+        };
+    },
 }));
 
 vi.mock("siyuan", () => ({
@@ -15,22 +36,7 @@ vi.mock("siyuan", () => ({
 
         constructor(options: {destroyCallback?: () => void}) {
             dialogOptions.current = options;
-            const root = {
-                querySelector: () => null,
-                querySelectorAll: () => [],
-            };
-            const live = {textContent: ""};
-            this.element = {
-                querySelector: (selector: string) => {
-                    if (selector === ".s3u") {
-                        return root;
-                    }
-                    if (selector === ".s3u__live") {
-                        return live;
-                    }
-                    return null;
-                },
-            };
+            this.element = makeElement();
         }
 
         destroy(): void {
@@ -49,8 +55,9 @@ vi.mock("../src/query", () => ({
 }));
 
 vi.mock("../src/ui/drawer", () => ({
-    bindMobileDrawer: vi.fn(),
-    isMobileFrontend: () => false,
+    confirmToRemove: vi.fn(),
+    isMobileFrontend: () => mobile.value,
+    openMobileSheet,
 }));
 
 vi.mock("../src/ui/source-form", () => ({
@@ -99,6 +106,8 @@ describe("usage dialog query lifecycle", () => {
         vi.restoreAllMocks();
         queryBucket.mockReset();
         dialogOptions.current = undefined;
+        mobile.value = false;
+        openMobileSheet.mockReset();
     });
 
     it("queries unfinished buckets again after closing and reopening", async () => {
@@ -153,5 +162,40 @@ describe("usage dialog query lifecycle", () => {
         expect(internal.autoRefreshDue(Date.now() + 5 * 60_000 + 1)).toBe(true);
 
         dialog.destroy();
+    });
+
+    it("opens the mobile sheet through the drawer entry and releases it on close", () => {
+        mobile.value = true;
+        const dispose = vi.fn();
+        const sheetOptions: {destroyCallback?: () => void}[] = [];
+        openMobileSheet.mockImplementation((options: {destroyCallback?: () => void}) => {
+            sheetOptions.push(options);
+            return {
+                dialog: {element: makeElement(), destroy: () => options.destroyCallback?.()},
+                dispose,
+            };
+        });
+        queryBucket.mockImplementation(() => new Promise<BucketUsage>(() => {}));
+        const dialog = new UsageDialog({
+            t: (key) => key,
+            settings: settings(),
+            onSave: async (value) => value,
+            onReload: async () => settings(),
+        });
+        const internal = dialog as unknown as {render: () => void; startTimer: () => void; tick: () => void};
+        vi.spyOn(internal, "render").mockImplementation(() => {});
+        vi.spyOn(internal, "startTimer").mockImplementation(() => {});
+        vi.spyOn(internal, "tick").mockImplementation(() => {});
+
+        dialog.open();
+
+        // 移动端不直接 new Dialog：宽度、隐藏关闭按钮这些抽屉配置都交给抽屉入口
+        expect(openMobileSheet).toHaveBeenCalledOnce();
+        expect(dialogOptions.current).toBeUndefined();
+        expect(sheetOptions[0]).toMatchObject({width: "100%", hideCloseIcon: true});
+
+        // 宿主关闭对话框（返回键、下拉、遮罩）只走 destroyCallback，自绘回退的清理必须在这里释放
+        sheetOptions[0].destroyCallback?.();
+        expect(dispose).toHaveBeenCalledOnce();
     });
 });

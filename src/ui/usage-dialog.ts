@@ -4,7 +4,7 @@
  * 只有一个 Dialog，视图在内部切换（用量 / 数据源），避免在设置面板之上再叠一层弹窗；
  * 移动端只处理一层容器图层，减少闪烁来源。正文先同步搭好骨架，再异步填数据。
  */
-import {confirm, Dialog, showMessage} from "siyuan";
+import {Dialog, showMessage} from "siyuan";
 import type {DataSource, PluginSettings} from "../config";
 import {
     DEFAULT_TEST_TIMEOUT_SECONDS,
@@ -31,7 +31,7 @@ import type {T} from "../i18n";
 import type {BucketUsage} from "../providers/types";
 import {PROVIDER_META, PROVIDER_ORDER} from "../providers/meta";
 import {queryBucket, QueryError} from "../query";
-import {bindMobileDrawer, isMobileFrontend} from "./drawer";
+import {confirmToRemove, isMobileFrontend, openMobileSheet} from "./drawer";
 import {clear, copyButton, el, fieldRow, iconButton, labeledIconButton} from "./dom";
 import {renderSourceList, SourceForm} from "./source-form";
 
@@ -125,12 +125,9 @@ export class UsageDialog {
         this.view = view;
         this.editing = undefined;
         this.adding = view === "sources" && this.settings.sources.length === 0;
-        // 移动端整窗改成宿主的底部抽屉；桌面端仍是原来的居中弹窗
-        const drawer = isMobileFrontend();
-        this.dialog = new Dialog({
+        // 移动端整窗是宿主的底部抽屉（宿主支持就走原生 API，旧版本回退自绘）；桌面端仍是居中弹窗
+        const options = {
             title: this.t("dialogTitle"),
-            width: drawer ? "100%" : "min(1040px, 92vw)",
-            hideCloseIcon: drawer,
             content: '<div class="b3-dialog__content"><div class="s3u"></div><div class="s3u__live" role="status" aria-live="polite" aria-atomic="true"></div></div>',
             containerClassName: DIALOG_CLASS,
             destroyCallback: () => {
@@ -149,20 +146,15 @@ export class UsageDialog {
                 this.root = undefined;
                 this.live = undefined;
             },
-        });
+        };
+        const sheet = isMobileFrontend() ? openMobileSheet({...options, width: "100%", hideCloseIcon: true}) : undefined;
+        this.dialog = sheet?.dialog ?? new Dialog({...options, width: "min(1040px, 92vw)"});
+        this.disposeDrawer = sheet?.dispose;
         const dialogElement = this.dialog.element;
         this.root = dialogElement.querySelector<HTMLElement>(".s3u") ?? undefined;
         this.live = dialogElement.querySelector<HTMLElement>(".s3u__live") ?? undefined;
         if (!this.root) {
             return;
-        }
-        const sheet = dialogElement.querySelector<HTMLElement>(".b3-dialog__container");
-        if (drawer && sheet) {
-            this.disposeDrawer = bindMobileDrawer({
-                dialog: dialogElement,
-                sheet,
-                close: () => this.destroy(),
-            });
         }
         // 新对话框从空白开始，重新播一次正文入场动画
         this.renderedView = undefined;
@@ -662,7 +654,7 @@ export class UsageDialog {
     }
 
     private confirmRemoveSiyuan(source: DataSource): void {
-        confirm(this.t("siyuanImportRemove"), this.t("siyuanImportRemoveConfirm", {name: this.sourceLabel(source)}), () => {
+        confirmToRemove(this.t("siyuanImportRemove"), this.t("siyuanImportRemoveConfirm", {name: this.sourceLabel(source)}), () => {
             void (async () => {
                 try {
                     const sources = this.settings.sources.filter((item) => !item.useSyncConfig);
@@ -674,7 +666,7 @@ export class UsageDialog {
                     showMessage(this.t("sourceSaveFailed", {message: errorSummary(error)}), 5000, "error");
                 }
             })();
-        }, undefined, true);
+        });
     }
 
     private renderSources(animate = false): void {
@@ -918,7 +910,7 @@ export class UsageDialog {
         if (!stored) {
             return;
         }
-        confirm(this.t("clearCredentials"), this.t("clearCredentialsConfirm", {name: stored.name}), () => {
+        confirmToRemove(this.t("clearCredentials"), this.t("clearCredentialsConfirm", {name: stored.name}), () => {
             void (async () => {
                 try {
                     const sources = this.settings.sources.map((item) => item.id === stored.id
@@ -941,11 +933,11 @@ export class UsageDialog {
                     showMessage(this.t("sourceSaveFailed", {message: errorSummary(error)}), 5000, "error");
                 }
             })();
-        }, undefined, true);
+        });
     }
 
     private confirmDelete(source: DataSource): void {
-        confirm(this.t("sourceDelete"), this.t("sourceDeleteConfirm", {name: source.name}), () => {
+        confirmToRemove(this.t("sourceDelete"), this.t("sourceDeleteConfirm", {name: source.name}), () => {
             void (async () => {
                 try {
                     const sources = this.settings.sources.filter((item) => item.id !== source.id);
@@ -956,7 +948,7 @@ export class UsageDialog {
                     showMessage(this.t("sourceSaveFailed", {message: errorSummary(error)}), 5000, "error");
                 }
             })();
-        }, undefined, true);
+        });
     }
 
     /** 导入只做一次：已存在就不再新增；之后只能改名或移除。 */

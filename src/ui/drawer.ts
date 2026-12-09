@@ -1,12 +1,19 @@
 /**
- * 移动端把对话框当成思源原生的下方抽屉：外观直接借 `.mobile-bottom-sheet-dialog` /
- * `.mobile-bottom-sheet` 这两组原生类（圆角、抓手、从屏幕下方滑入），插件只补两件原生抽屉
- * 没有的事：默认占大半屏，以及抓住抓手上下拖动可以调高度、往下拉到底或快速下甩就收起。
+ * 移动端把对话框当成思源的底部抽屉。
  *
- * 宿主没给插件暴露抽屉 API，所以这里只复用它的样式与打开时序，不复制宿主内部的
- * `bindBottomSheetDialog`：滑块、遮罩、`b3-dialog--open` 的过渡都还是宿主那一套。
+ * 优先交给宿主：思源 3.9.0 起把 `openMobileSheetDialog` 导出给插件，抓手、键盘与安全区避让、
+ * 返回键、下拉关闭全部走宿主内部那套（见下面的 `openMobileSheet`）。
+ *
+ * 旧版本宿主没有导出这个 API，直接调用会报错、对话框打不开，所以回退到自绘的
+ * `bindMobileDrawer`：外观直接借 `.mobile-bottom-sheet-dialog` / `.mobile-bottom-sheet`
+ * 这两组原生类（圆角、抓手、从屏幕下方滑入），插件只补两件原生抽屉没有的事：默认占大半屏，
+ * 以及抓住抓手上下拖动可以调高度、往下拉到底或快速下甩就收起。
+ *
+ * 回退只复用宿主的样式与打开时序，不复制宿主内部的 `bindBottomSheetDialog`：滑块、遮罩、
+ * `b3-dialog--open` 的过渡都还是宿主那一套。
  */
-import {getFrontend} from "siyuan";
+import * as siyuan from "siyuan";
+import {confirm, Dialog, getFrontend} from "siyuan";
 
 /** 移动端前端：App 与手机浏览器共用思源那套移动端逻辑，桌面端不要走这些分支。 */
 export const isMobileFrontend = (): boolean => ["mobile", "browser-mobile"].includes(getFrontend());
@@ -36,6 +43,40 @@ export interface IMobileDrawerOptions {
     /** 收起抽屉，由调用方销毁弹窗。 */
     close: () => void;
 }
+
+export interface IMobileSheet {
+    dialog: Dialog;
+    /** 自绘回退接上的手势与高度，对话框销毁时调用；原生抽屉由宿主自己清理，此时为空。 */
+    dispose?: () => void;
+}
+
+/**
+ * 移动端打开底部抽屉：宿主导出了原生抽屉 API 就交给宿主，否则回退自绘。调用方先确认是移动端。
+ */
+export const openMobileSheet = (options: ConstructorParameters<typeof Dialog>[0]): IMobileSheet => {
+    const opener = siyuan.openMobileSheetDialog;
+    if (typeof opener === "function") {
+        return {dialog: opener(options)};
+    }
+    const dialog = new Dialog(options);
+    const sheet = dialog.element.querySelector<HTMLElement>(".b3-dialog__container");
+    return {
+        dialog,
+        dispose: sheet ? bindMobileDrawer({dialog: dialog.element, sheet, close: () => dialog.destroy()}) : undefined,
+    };
+};
+
+/**
+ * 删除类确认框：移动端且宿主支持抽屉时用对象参数，由宿主弹出原生的底部抽屉确认框。
+ * 旧版本宿主不认对象参数（会把整个对象当成标题文字），所以其余情况保持位置参数的普通确认框。
+ */
+export const confirmToRemove = (title: string, text: string, onConfirm: () => void): void => {
+    if (isMobileFrontend() && typeof siyuan.openMobileSheetDialog === "function") {
+        confirm({title, text, confirm: onConfirm, isDelete: true, mobileSheet: true});
+        return;
+    }
+    confirm(title, text, onConfirm, undefined, true);
+};
 
 /** 把手势与高度接上，返回拆掉它们的函数。 */
 export const bindMobileDrawer = (options: IMobileDrawerOptions): (() => void) => {

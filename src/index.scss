@@ -10,7 +10,9 @@
     will-change: transform;
 }
 
-.s3u-dialog {
+/* 桌面弹窗放宽宿主 88vw 的上限；抽屉必须通栏，留给宿主的 `calc(100vw - 安全区)`，
+ * 否则两侧各露出一条 2vw 的背景。原生抽屉与自绘回退都带 `.mobile-bottom-sheet`。 */
+.s3u-dialog:not(.mobile-bottom-sheet) {
     max-width: 96vw;
 }
 
@@ -21,9 +23,11 @@
 }
 
 /*
- * 移动端抽屉：外观全借宿主的 `.mobile-bottom-sheet-dialog` / `.mobile-bottom-sheet`
- * （圆角、抓手、滑入滑出），这里只覆盖原生 60vh 的上限，并让正文在抽屉内部滚动。
- * 选择器重复类名压过原生规则，免得依赖两张样式表的先后顺序。
+ * 自绘回退的移动端抽屉（宿主没导出原生抽屉 API 时才用）：外观全借宿主的
+ * `.mobile-bottom-sheet-dialog` / `.mobile-bottom-sheet`（圆角、抓手、滑入滑出），
+ * 这里只覆盖原生 60vh 的上限。
+ * 选择器重复类名压过原生规则，免得依赖两张样式表的先后顺序；
+ * 带 `.s3u__sheet` 的规则只落在自绘抽屉上，宿主原生抽屉的高度由宿主自己管。
  */
 .mobile-bottom-sheet-dialog.mobile-bottom-sheet-dialog .s3u__sheet {
     width: 100%;
@@ -39,7 +43,11 @@
     touch-action: none;
 }
 
-.mobile-bottom-sheet-dialog .s3u__sheet .b3-dialog__content {
+/*
+ * 抽屉里的正文不再沿用桌面弹窗的视口高度上限，撑满抽屉、在抽屉内部滚动。
+ * 原生抽屉与自绘回退共用：抽屉比这个上限高时（例如拉到展开），底部会空出一块。
+ */
+.mobile-bottom-sheet-dialog .s3u-dialog .b3-dialog__content {
     max-height: none;
     min-height: 0;
 }
