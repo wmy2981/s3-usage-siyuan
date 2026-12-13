@@ -15,16 +15,119 @@
         width: 1024px;
         height: 768px;
         overflow: hidden;
-        background: var(--b3-theme-surface);
+        position: relative;
+        background: var(--b3-body-background, var(--b3-theme-surface));
     }
-    /* 预览只保留对话框本身；遮罩会把整块背景压暗，没有意义 */
-    .b3-dialog__scrim { display: none; }
+    .toolbar {
+        padding-left: 5px;
+        width: 100%;
+    }
+    .layout {
+        display: flex;
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+    }
+    .layout__center {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        background-color: var(--b3-theme-background);
+        border-radius: var(--b3-border-radius-b);
+        overflow: hidden;
+    }
+    .layout-tab-bar {
+        display: flex;
+        width: 100%;
+        box-sizing: border-box;
+    }
+    .protyle-mock {
+        padding: 24px 96px 0;
+    }
+    .protyle-mock__title {
+        font-size: 25px;
+        font-weight: 600;
+        line-height: 1.4;
+        color: var(--b3-theme-on-background);
+    }
+    .protyle-mock__p {
+        margin-top: 12px;
+        font-size: 16px;
+        line-height: 1.625;
+        color: var(--b3-theme-on-surface);
+    }
+    .status {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        box-sizing: border-box;
+    }
+    .status__counter {
+        margin-left: auto;
+        display: flex;
+        gap: 12px;
+        padding-right: 8px;
+    }
+    .b3-dialog {
+        z-index: 10;
+    }
 </style>
 </head>
-<body>
-<script src="icon.js"></script>
+<body class="body--win32 fn__flex-column">
+<div id="toolbar" class="toolbar fn__flex">
+    <div class="toolbar__item"><span class="toolbar__text">SiYuan</span><svg class="toolbar__svg"><use xlink:href="#iconDown"></use></svg></div>
+    <div class="toolbar__item"><svg><use xlink:href="#iconCloudSucc"></use></svg></div>
+    <div class="toolbar__item"><svg><use xlink:href="#iconCalendarPlus"></use></svg></div>
+    <div class="toolbar__item"><svg><use xlink:href="#iconRiffCard"></use></svg></div>
+    <div class="toolbar__item toolbar__item--disabled"><svg><use xlink:href="#iconBack"></use></svg></div>
+    <div class="toolbar__item toolbar__item--disabled"><svg><use xlink:href="#iconForward"></use></svg></div>
+    <div id="drag" class="fn__flex-1 fn__ellipsis">S3 桶用量</div>
+    <div class="toolbar__item"><svg><use xlink:href="#iconPlugin"></use></svg></div>
+    <div class="toolbar__item"><svg><use xlink:href="#iconTerminal"></use></svg></div>
+    <div class="toolbar__item"><svg><use xlink:href="#iconSearch"></use></svg></div>
+    <div class="toolbar__item"><svg><use xlink:href="#iconLight"></use></svg></div>
+    <div class="toolbar__item"><svg><use xlink:href="#iconMore"></use></svg></div>
+    <div class="fn__flex">
+        <div class="toolbar__item toolbar__item--win"><svg><use xlink:href="#iconMin"></use></svg></div>
+        <div class="toolbar__item toolbar__item--win"><svg><use xlink:href="#iconMax"></use></svg></div>
+        <div class="toolbar__item toolbar__item--win toolbar__item--close"><svg><use xlink:href="#iconClose"></use></svg></div>
+    </div>
+</div>
+<div class="layout">
+    <div class="dock">
+        <div class="dock__item dock__item--active"><svg><use xlink:href="#iconFiles"></use></svg></div>
+        <div class="dock__item"><svg><use xlink:href="#iconOutline"></use></svg></div>
+        <div class="dock__item"><svg><use xlink:href="#iconInbox"></use></svg></div>
+        <div class="dock__split"></div>
+        <div class="dock__item"><svg><use xlink:href="#iconBookmark"></use></svg></div>
+        <div class="dock__item"><svg><use xlink:href="#iconTag"></use></svg></div>
+        <div class="dock__split"></div>
+        <div class="dock__item"><svg><use xlink:href="#iconSparkles"></use></svg></div>
+        <div class="dock__item"><svg><use xlink:href="#iconGraph"></use></svg></div>
+    </div>
+    <div class="layout__center">
+        <ul class="layout-tab-bar fn__flex">
+            <li class="item item--focus">
+                <svg class="item__graphic"><use xlink:href="#iconFiles"></use></svg>
+                <span class="item__text">S3 桶用量</span>
+                <span class="item__close"><svg><use xlink:href="#iconClose"></use></svg></span>
+            </li>
+        </ul>
+        <div class="protyle-mock">
+            <div class="protyle-mock__title">S3 桶用量</div>
+            <div class="protyle-mock__p">在思源中查询阿里云 OSS、腾讯云 COS 等对象存储桶的存储量与对象数。</div>
+        </div>
+    </div>
+</div>
+<div id="status" class="status fn__flex">
+    <span class="status__msg">已同步</span>
+    <span class="status__counter"><span>1234 字</span><span>42 行</span></span>
+</div>
 <div class="b3-dialog b3-dialog--open">
+    <div class="b3-dialog__scrim"></div>
     <div class="b3-dialog__container s3u-dialog" style="width:860px">
+        <svg class="b3-dialog__close"><use xlink:href="#iconCloseRound"></use></svg>
         <div class="b3-dialog__header">S3 桶用量</div>
         <div class="b3-dialog__body">
             <div class="b3-dialog__content">
@@ -163,5 +266,6 @@
         </div>
     </div>
 </div>
+<script src="icon.js"></script>
 </body>
 </html>
