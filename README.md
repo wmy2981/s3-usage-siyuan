@@ -4,7 +4,7 @@
 
 View bucket usage of S3-compatible object storage inside SiYuan: storage size, object count, traffic and request counts, with per-storage-class details.
 
-![Preview](https://gcore.jsdelivr.net/gh/wmy2981/s3-usage-siyuan@dev/assets/preview.png)
+![Preview](https://gcore.jsdelivr.net/gh/wmy2981/s3-usage-siyuan@main/assets/preview.png)
 
 ## Features
 

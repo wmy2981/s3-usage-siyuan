@@ -4,7 +4,7 @@
 
 在思源里查看 S3 兼容对象存储的桶用量：存储量、对象数、流量、请求数，以及各存储类型的明细。
 
-![预览](https://gcore.jsdelivr.net/gh/wmy2981/s3-usage-siyuan@dev/assets/preview.png)
+![预览](https://gcore.jsdelivr.net/gh/wmy2981/s3-usage-siyuan@main/assets/preview.png)
 
 ## 功能
 
